@@ -1,0 +1,8 @@
+[package]
+name = "mechanic-rail-client"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+common-client = { git = "https://github.com/itmo-phys-m3311-mechlab/common", rev = "820e07c" }
+mechanic-rail = { path = "../mechanic-rail" }

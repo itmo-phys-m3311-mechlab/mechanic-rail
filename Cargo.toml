@@ -1,0 +1,3 @@
+[workspace]
+resolver = "3"
+members = ["mechanic-rail", "mechanic-rail-server", "mechanic-rail-client"]

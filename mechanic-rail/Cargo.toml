@@ -1,0 +1,7 @@
+[package]
+name = "mechanic-rail"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+common = { git = "https://github.com/itmo-phys-m3311-mechlab/common", rev = "820e07c" }
