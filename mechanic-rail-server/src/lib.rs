@@ -10,7 +10,7 @@ use alloc::{boxed::Box, vec::Vec};
 use common_server::{ConnectionStatus, ServerHandle};
 use conc_util::sync::SpinLock;
 use defmt::{debug, trace};
-use mechanic_rail::{sensors, settings};
+use mechanic_rail::{sensors, settings, trigger};
 use zerocopy::FromBytes;
 
 pub use mechanic_rail::KIND;
@@ -117,5 +117,20 @@ impl<H: ServerHandle> common_server::Connection<H> for Connection<H> {
             }
             _ => Err(TakeError::UnknownKind(kind)),
         }
+    }
+}
+
+impl<H: ServerHandle> Connection<H> {
+    pub async fn set_collect(&self, new: bool) -> Result<(), H::Error> {
+        let mut flags = trigger::Flags::default();
+        flags.set_sending(new);
+        self.status
+            .take(trigger::TriggerServer {
+                flags,
+                padding: [0; 3],
+            })
+            .await?;
+        self.collect.store(new, Ordering::Release);
+        Ok(())
     }
 }

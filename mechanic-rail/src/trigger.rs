@@ -6,7 +6,7 @@ pub const KIND: u32 = common::packet::RESERVED_KINDS + 1;
 
 bitfield! {
     #[repr(C)]
-    #[derive(Unaligned, FromBytes, IntoBytes, KnownLayout, Immutable, defmt::Format)]
+    #[derive(Unaligned, FromBytes, IntoBytes, KnownLayout, Immutable, defmt::Format, Default)]
     pub struct Flags(u8);
     /// Whether client should send its updates.
     pub get_sending, set_sending: 0;
