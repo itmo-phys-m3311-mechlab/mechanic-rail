@@ -73,8 +73,20 @@ async fn main() {
                 continue;
             }
         };
+        let line = line.trim();
 
-        let Some((sensor, delta)) = line.trim().split_once(' ') else {
+        if line == "flush" {
+            let connection = client.connection();
+            let Some(connection) = connection.as_ref() else {
+                error!("Server offline");
+                continue;
+            };
+            if let Err(e) = connection.flush().await {
+                error!("Could not submit data: {e:?}");
+            }
+        }
+
+        let Some((sensor, delta)) = line.split_once(' ') else {
             error!("Invalid line format");
             continue;
         };
@@ -105,9 +117,6 @@ async fn main() {
         };
 
         connection.submit(&[update]).await;
-        if let Err(e) = connection.flush().await {
-            error!("Could not send readings: {e:?}");
-        }
     }
     info!("Shutting down...");
     cancel.set(()).expect("others only wait");
