@@ -78,11 +78,11 @@ impl<const READINGS: usize, H: ClientHandle> common_client::Connection<H>
 {
     type TakeError = TakeError;
 
-    fn status(&self) -> impl Deref<Target = ConnectionStatus<H>> {
+    async fn status(&self) -> impl Deref<Target = ConnectionStatus<H>> {
         &self.status
     }
 
-    fn status_mut(&mut self) -> impl DerefMut<Target = ConnectionStatus<H>> {
+    async fn status_mut(&mut self) -> impl DerefMut<Target = ConnectionStatus<H>> {
         &mut self.status
     }
 
