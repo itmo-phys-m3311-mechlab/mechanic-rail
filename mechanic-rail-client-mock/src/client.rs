@@ -55,7 +55,7 @@ fn discover(client: Arc<Client>, interval: Duration, cancel: Cancel) {
     tokio::spawn(async move {
         loop {
             trace!("Checking discovery");
-            client.discover();
+            client.discover().await;
             tokio::select! {
                 _ = cancel.wait() => break,
                 _ = tokio::time::sleep(interval) => (),
