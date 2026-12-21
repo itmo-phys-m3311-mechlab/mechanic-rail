@@ -4,12 +4,13 @@
 // panic_handler
 use esp_backtrace as _;
 
+mod hardware;
+
 esp_bootloader_esp_idf::esp_app_desc!();
 
-#[esp_hal::main]
-fn main() -> ! {
-    esp_alloc::heap_allocator!(#[esp_hal::ram(reclaimed)] size: esp_bootloader_esp_idf::RECLAIMED_MEMORY_SIZE);
-    let peripherals = esp_hal::init(Default::default());
-    esp_log::init_uart!(peripherals);
-    loop {}
+#[esp_rtos::main]
+async fn main(_spawner: embassy_executor::Spawner) -> ! {
+    let _hw = hardware::new();
+    
+    core::future::pending().await
 }
