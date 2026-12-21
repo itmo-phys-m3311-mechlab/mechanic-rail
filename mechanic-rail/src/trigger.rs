@@ -2,7 +2,7 @@ use bitfield::bitfield;
 use common::payload;
 use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned};
 
-const KIND: u32 = common::packet::RESERVED_KINDS + 1;
+pub const KIND: u32 = common::packet::RESERVED_KINDS + 1;
 
 bitfield! {
     #[repr(C)]

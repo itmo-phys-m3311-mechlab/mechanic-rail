@@ -4,7 +4,7 @@ use common::payload;
 use ui_any::little_endian::{U24, U32};
 use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned};
 
-const KIND: u32 = common::packet::RESERVED_KINDS;
+pub const KIND: u32 = common::packet::RESERVED_KINDS;
 
 #[repr(C)]
 #[derive(Unaligned, FromBytes, IntoBytes, KnownLayout, Immutable, Clone, Copy, PartialEq, Eq)]
