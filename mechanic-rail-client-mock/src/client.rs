@@ -7,7 +7,7 @@ use std::{
 use log::{error, trace, warn};
 use tokio::net::UdpSocket;
 
-use crate::{config, ctrlc::CtrlC};
+use crate::{config, Cancel};
 
 mod cipher;
 mod socket;
@@ -26,7 +26,7 @@ pub async fn init(
     address: SocketAddrV4,
     new_conn: config::NewConnection,
     interval: Duration,
-    cancel: CtrlC,
+    cancel: Cancel,
 ) -> Option<Arc<Client>> {
     let recv = match UdpSocket::bind(address).await {
         Ok(ok) => ok,
@@ -51,7 +51,7 @@ pub async fn init(
     Some(client)
 }
 
-fn discover(client: Arc<Client>, interval: Duration, cancel: CtrlC) {
+fn discover(client: Arc<Client>, interval: Duration, cancel: Cancel) {
     tokio::spawn(async move {
         loop {
             trace!("Checking discovery");
@@ -64,7 +64,7 @@ fn discover(client: Arc<Client>, interval: Duration, cancel: CtrlC) {
     });
 }
 
-fn listen(client: Arc<Client>, cancel: CtrlC) {
+fn listen(client: Arc<Client>, cancel: Cancel) {
     tokio::spawn(async move {
         // MTU is usually around 1500, so 4096 is more than enough
         let mut buf = Box::new([0; 4096]);

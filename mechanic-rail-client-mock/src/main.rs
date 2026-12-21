@@ -1,11 +1,16 @@
-use std::net::SocketAddrV4;
+use std::{net::SocketAddrV4, sync::Arc};
 
 use clap::Parser;
-use log::{debug, info};
+use log::{debug, error, info};
+use tokio::{
+    io::{self, AsyncBufReadExt},
+    sync::SetOnce,
+};
 
 mod client;
 mod config;
-mod ctrlc;
+
+type Cancel = Arc<SetOnce<()>>;
 
 #[derive(Parser, Debug)]
 /// Imitates a mechanic rail client.
@@ -34,7 +39,7 @@ fn parse_hex32(s: &str) -> Result<[u8; 32], String> {
 #[tokio::main]
 async fn main() {
     let args = Args::parse();
-    let ctrlc = ctrlc::CtrlC::new();
+    let mut cancel = Cancel::new(SetOnce::new());
 
     // logger
     env_logger::builder().filter_level(args.log).init();
@@ -43,21 +48,72 @@ async fn main() {
     debug!("Config is {:?}", args);
 
     // client
-    let Some(_client) = client::init(
+    let Some(client) = client::init(
         args.id,
         args.key,
         args.socket,
         config::config(),
         args.time,
-        ctrlc.clone(),
+        cancel.clone(),
     )
     .await
     else {
         return;
     };
-    info!("Client ready");
+    info!("Client ready. Write commands");
 
-    // done
-    ctrlc.wait().await;
+    let mut reader = io::BufReader::new(io::stdin());
+    loop {
+        let mut line = String::new();
+        match reader.read_line(&mut line).await {
+            Ok(0) => break,
+            Ok(_) => (),
+            Err(e) => {
+                error!("Could not read line: {e}");
+                continue;
+            }
+        };
+
+        let Some((sensor, delta)) = line.trim().split_once(' ') else {
+            error!("Invalid line format");
+            continue;
+        };
+        let sensor = match u16::from_str_radix(sensor, 10) {
+            Ok(ok) => ok,
+            Err(e) => {
+                error!("Invalid sensor number: {e}");
+                continue;
+            }
+        };
+        let delta = match u32::from_str_radix(delta, 10) {
+            Ok(ok) => ok,
+            Err(e) => {
+                error!("Invalid delta number: {e}");
+                continue;
+            }
+        };
+        let update = mechanic_rail::sensors::Update {
+            sensor: sensor.into(),
+            time_delta: delta.into(),
+            padding: [0; 2],
+        };
+
+        let connection = client.connection();
+        let Some(connection) = connection.as_ref() else {
+            error!("Server offline");
+            continue;
+        };
+
+        connection.submit(&[update]).await;
+        if let Err(e) = connection.flush().await {
+            error!("Could not send readings: {e:?}");
+        }
+    }
     info!("Shutting down...");
+    cancel.set(()).expect("others only wait");
+
+    // wait until all cancellable tasks are done
+    while let None = Arc::get_mut(&mut cancel) {
+        tokio::task::yield_now().await;
+    }
 }
