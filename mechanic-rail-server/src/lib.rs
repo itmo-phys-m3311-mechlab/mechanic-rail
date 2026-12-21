@@ -10,14 +10,20 @@ pub struct Connection<H: ServerHandle> {
     status: ConnectionStatus<H>,
 }
 
+#[derive(Debug)]
+pub struct NewError;
+
 impl<H: ServerHandle> Connection<H> {
-    pub fn new(status: ConnectionStatus<H>) -> Self {
-        Self { status }
+    pub async fn new(status: ConnectionStatus<H>) -> Result<Self, NewError> {
+        Ok(Self { status })
     }
 }
 
+#[derive(Debug)]
+pub struct TakeError;
+
 impl<H: ServerHandle> common_server::Connection<H> for Connection<H> {
-    type TakeError = ();
+    type TakeError = TakeError;
 
     fn status(&self) -> impl Deref<Target = ConnectionStatus<H>> {
         &self.status
