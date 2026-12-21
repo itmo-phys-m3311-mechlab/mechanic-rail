@@ -4,3 +4,25 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
+clap = { version = "4.6.10", features = ["derive"] }
+hex = "0.4.3"
+humantime = "2.4.0"
+defmt2log = "0.2.1"
+env_logger = "0.11.13"
+log = "0.4.35"
+defmt = "1.2.0"
+crc = "3.4.0"
+aes = "0.9.4"
+tokio = { version = "1.55.0", features = [
+    "macros",
+    "rt-multi-thread",
+    "net",
+    "sync",
+    "signal",
+    "time",
+] }
+common = { git = "https://github.com/itmo-phys-m3311-mechlab/common", rev = "aa1b242" }
+common-client = { git = "https://github.com/itmo-phys-m3311-mechlab/common", rev = "aa1b242" }
+mechanic-rail-client = { path = "../mechanic-rail-client" }
+mechanic-rail = { path = "../mechanic-rail" }
+ui_any = "0.1.0"
