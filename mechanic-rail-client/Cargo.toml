@@ -4,7 +4,8 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
-common = { git = "https://github.com/itmo-phys-m3311-mechlab/common", rev = "0c38424" }
-common-client = { git = "https://github.com/itmo-phys-m3311-mechlab/common", rev = "0c38424" }
+common = { git = "https://github.com/itmo-phys-m3311-mechlab/common", rev = "f04ad4c" }
+common-client = { git = "https://github.com/itmo-phys-m3311-mechlab/common", rev = "f04ad4c" }
+conc-util = { version = "0.7.0", default-features = false }
 mechanic-rail = { path = "../mechanic-rail" }
 zerocopy = "0.8.66"

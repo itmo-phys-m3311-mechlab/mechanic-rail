@@ -7,12 +7,23 @@ use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned};
 const KIND: u32 = common::packet::RESERVED_KINDS;
 
 #[repr(C)]
-#[derive(Unaligned, FromBytes, IntoBytes, KnownLayout, Immutable, Clone)]
+#[derive(Unaligned, FromBytes, IntoBytes, KnownLayout, Immutable, Clone, Copy, PartialEq, Eq)]
 pub struct Sensor {
     /// Sensors with the same ID measure position of the same object.
     pub object: u8,
     /// Offset, in microns.
     pub position: U24,
+}
+
+impl Sensor {
+    /// Packet length is valid if amount of sensors should be divisible by this.
+    pub const BATCH: usize = 4;
+
+    /// Not an actual value but padding used to comply with [`Self::BATCH`].
+    pub const PADDING: Sensor = Sensor {
+        object: 0xFF,
+        position: U24::new(0xFFFFFF),
+    };
 }
 
 #[repr(C)]

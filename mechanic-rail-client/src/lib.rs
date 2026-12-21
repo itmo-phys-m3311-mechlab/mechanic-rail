@@ -1,25 +1,32 @@
 #![no_std]
 
-use core::ops::{Deref, DerefMut};
+use core::{
+    ops::{Deref, DerefMut},
+    sync::atomic::{AtomicBool, Ordering},
+};
 
 use common::payload::Payload;
 use common_client::{ClientHandle, ConnectionStatus};
+use conc_util::sync::SpinLock;
 use mechanic_rail::{
+    sensors::{SensorsClient, Update},
     settings::{Sensor, SettingsClient},
     trigger::TriggerServer,
 };
 use zerocopy::FromBytes;
 
-pub struct NewConnection<const SENSORS: usize> {
+pub struct NewConnection<const SENSORS: usize, const READINGS: usize> {
     /// Time resolution of this device: how many ticks there are in a second.
     pub frequency: u32,
     /// Sensors installed on this device.
     pub sensors: [Sensor; SENSORS],
 }
 
-impl<const SENSORS: usize> common_client::NewConnection for NewConnection<SENSORS> {
+impl<const SENSORS: usize, const READINGS: usize> common_client::NewConnection
+    for NewConnection<SENSORS, READINGS>
+{
     type Error<H: ClientHandle> = H::Error;
-    type Output<H: ClientHandle> = Connection<H>;
+    type Output<H: ClientHandle> = Connection<READINGS, H>;
 
     async fn new<H: ClientHandle>(
         &self,
@@ -33,12 +40,28 @@ impl<const SENSORS: usize> common_client::NewConnection for NewConnection<SENSOR
             })
             .await?;
 
-        Ok(Connection { status })
+        Ok(Connection {
+            status,
+            sending: AtomicBool::new(false),
+            buffer: SpinLock::new(UpdateBuffer {
+                size: 0,
+                data: [Update::PADDING; READINGS],
+            }),
+        })
     }
 }
 
-pub struct Connection<H: ClientHandle> {
+pub struct UpdateBuffer<const READINGS: usize> {
+    pub size: usize,
+    pub data: [Update; READINGS],
+}
+
+pub struct Connection<const READINGS: usize, H: ClientHandle> {
     status: ConnectionStatus<H>,
+    /// Whether to store and send incoming updates.
+    sending: AtomicBool,
+    /// Stored readings, ready to be sent.
+    buffer: SpinLock<UpdateBuffer<READINGS>>,
 }
 
 #[derive(Debug)]
@@ -47,7 +70,9 @@ pub enum TakeError {
     InvalidTriggerPayload,
 }
 
-impl<H: ClientHandle> common_client::Connection<H> for Connection<H> {
+impl<const READINGS: usize, H: ClientHandle> common_client::Connection<H>
+    for Connection<READINGS, H>
+{
     type TakeError = TakeError;
 
     fn status(&self) -> impl Deref<Target = ConnectionStatus<H>> {
@@ -61,13 +86,56 @@ impl<H: ClientHandle> common_client::Connection<H> for Connection<H> {
     async fn take(&self, kind: u32, data: &mut [u8]) -> Result<(), Self::TakeError> {
         match kind {
             TriggerServer::KIND => {
-                let Ok(_payload) = TriggerServer::mut_from_bytes(data) else {
+                let Ok(payload) = TriggerServer::mut_from_bytes(data) else {
                     return Err(TakeError::InvalidTriggerPayload);
                 };
-                // TODO: payload.flags.get_sending();
+                self.sending
+                    .store(payload.flags.get_sending(), Ordering::Release);
                 Ok(())
             }
             _ => Err(TakeError::UnknownKind(kind)),
         }
+    }
+}
+
+impl<const READINGS: usize, H: ClientHandle> Connection<READINGS, H> {
+    /// Add new readings to the buffer.
+    pub async fn submit(&self, updates: &[Update]) {
+        if !self.sending.load(Ordering::Acquire) {
+            return;
+        }
+
+        let mut buffer = self.buffer.lock();
+        let UpdateBuffer { size, data } = &mut *buffer;
+        // trim to fit (nothing should be missed if buffer is flushed frequently)
+        let updates = &updates[..updates.len().min(READINGS - *size)];
+        // push
+        data[*size..*size + updates.len()].copy_from_slice(updates);
+        *size += updates.len();
+    }
+
+    /// Submit all stored readings.
+    pub async fn flush(&self) -> Result<(), H::Error> {
+        if !self.sending.load(Ordering::Acquire) {
+            return Ok(());
+        }
+
+        let mut buffer = self.buffer.lock();
+        let UpdateBuffer { size, data } = &mut *buffer;
+        if *size == 0 {
+            return Ok(());
+        }
+
+        // TODO: putting only actual updates is obviously much more
+        // space efficient but that requires dynamic sizing
+        let output = SensorsClient {
+            padding: [0; 4],
+            updates: *data,
+        };
+        data[..*size].fill(Update::PADDING);
+        *size = 0;
+        drop(buffer);
+
+        self.status.take(output).await
     }
 }
