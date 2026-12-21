@@ -15,6 +15,8 @@ use mechanic_rail::{
 };
 use zerocopy::FromBytes;
 
+pub use mechanic_rail::KIND;
+
 pub struct NewConnection<const SENSORS: usize, const READINGS: usize> {
     /// Time resolution of this device: how many ticks there are in a second.
     pub frequency: u32,
