@@ -98,6 +98,7 @@ fn flush(client: Arc<Client>, cancel: Cancel) {
                     warn!("Could not flush: {e:?}");
                 }
             }
+            drop(connection);
             tokio::select! {
                 _ = cancel.wait() => break,
                 _ = tokio::time::sleep(Duration::from_secs(1)) => (),
