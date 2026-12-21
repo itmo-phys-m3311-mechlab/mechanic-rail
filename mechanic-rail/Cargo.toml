@@ -5,6 +5,7 @@ edition = "2024"
 
 [dependencies]
 bitfield = "0.21.0"
-common = { git = "https://github.com/itmo-phys-m3311-mechlab/common", rev = "f04ad4c" }
+common = { git = "https://github.com/itmo-phys-m3311-mechlab/common", rev = "312b61e" }
+defmt = "1.2.0"
 ui_any = "0.1.0"
 zerocopy = { version = "0.8.66", features = ["derive"] }

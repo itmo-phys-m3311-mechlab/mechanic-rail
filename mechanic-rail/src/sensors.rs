@@ -17,6 +17,18 @@ pub struct Update {
     pub padding: [u8; 2],
 }
 
+impl defmt::Format for Update {
+    fn format(&self, fmt: defmt::Formatter) {
+        defmt::write!(
+            fmt,
+            "Update {{ sensor: {}, time_delta: {}, padding: {} }}",
+            self.sensor.get(),
+            self.time_delta.get(),
+            self.padding
+        )
+    }
+}
+
 impl Update {
     /// Packet length is valid if amount of updates is divisible by this.
     pub const BATCH: usize = 2;
@@ -38,6 +50,19 @@ pub struct SensorsClient<
     pub padding: [u8; 4],
     /// Updates, in chronological order (in and between packets).
     pub updates: U,
+}
+
+impl<U: ?Sized + Borrow<[Update]> + Unaligned + FromBytes + IntoBytes + KnownLayout + Immutable>
+    defmt::Format for SensorsClient<U>
+{
+    fn format(&self, fmt: defmt::Formatter) {
+        defmt::write!(
+            fmt,
+            "SensorsClient {{ padding: {}, updates: {} }}",
+            self.padding,
+            self.updates.borrow()
+        )
+    }
 }
 
 impl<U: ?Sized + Borrow<[Update]> + Unaligned + FromBytes + IntoBytes + KnownLayout + Immutable>

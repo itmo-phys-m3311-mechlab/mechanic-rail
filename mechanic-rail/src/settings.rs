@@ -15,6 +15,17 @@ pub struct Sensor {
     pub position: U24,
 }
 
+impl defmt::Format for Sensor {
+    fn format(&self, fmt: defmt::Formatter) {
+        defmt::write!(
+            fmt,
+            "Sensor {{ object: {}, position: {} }}",
+            self.object,
+            self.position.get()
+        )
+    }
+}
+
 impl Sensor {
     /// Packet length is valid if amount of sensors should be divisible by this.
     pub const BATCH: usize = 4;
@@ -36,6 +47,20 @@ pub struct SettingsClient<
     /// Sensors installed on this device.
     pub sensors: S,
 }
+
+impl<S: ?Sized + Borrow<[Sensor]> + Unaligned + FromBytes + IntoBytes + KnownLayout + Immutable>
+    defmt::Format for SettingsClient<S>
+{
+    fn format(&self, fmt: defmt::Formatter) {
+        defmt::write!(
+            fmt,
+            "SettingsClient {{ frequency: {}, sensors: {} }}",
+            self.frequency.get(),
+            self.sensors.borrow()
+        )
+    }
+}
+
 impl<S: ?Sized + Borrow<[Sensor]> + Unaligned + FromBytes + IntoBytes + KnownLayout + Immutable>
     payload::Payload for SettingsClient<S>
 {

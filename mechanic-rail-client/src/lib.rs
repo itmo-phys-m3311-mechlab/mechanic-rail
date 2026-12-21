@@ -8,6 +8,7 @@ use core::{
 use common::payload::Payload;
 use common_client::{ClientHandle, ConnectionStatus};
 use conc_util::sync::SpinLock;
+use defmt::{debug, trace};
 use mechanic_rail::{
     sensors::{SensorsClient, Update},
     settings::{Sensor, SettingsClient},
@@ -66,7 +67,7 @@ pub struct Connection<const READINGS: usize, H: ClientHandle> {
     buffer: SpinLock<UpdateBuffer<READINGS>>,
 }
 
-#[derive(Debug)]
+#[derive(Debug, defmt::Format)]
 pub enum TakeError {
     UnknownKind(u32),
     InvalidTriggerPayload,
@@ -91,6 +92,8 @@ impl<const READINGS: usize, H: ClientHandle> common_client::Connection<H>
                 let Ok(payload) = TriggerServer::mut_from_bytes(data) else {
                     return Err(TakeError::InvalidTriggerPayload);
                 };
+                trace!("Got trigger packet: {}", payload);
+                debug!("Is sending now: {}", payload.flags.get_sending());
                 self.sending
                     .store(payload.flags.get_sending(), Ordering::Release);
                 Ok(())
@@ -104,21 +107,25 @@ impl<const READINGS: usize, H: ClientHandle> Connection<READINGS, H> {
     /// Add new readings to the buffer.
     pub async fn submit(&self, updates: &[Update]) {
         if !self.sending.load(Ordering::Acquire) {
+            trace!("Not submitting: disabled");
             return;
         }
 
         let mut buffer = self.buffer.lock();
         let UpdateBuffer { size, data } = &mut *buffer;
         // trim to fit (nothing should be missed if buffer is flushed frequently)
-        let updates = &updates[..updates.len().min(READINGS - *size)];
+        let trim = updates.len().min(READINGS - *size);
+        trace!("Submitting {} out of {}", trim, updates);
+        let updates = &updates[..trim];
         // push
-        data[*size..*size + updates.len()].copy_from_slice(updates);
+        data[*size..*size + trim].copy_from_slice(updates);
         *size += updates.len();
     }
 
     /// Submit all stored readings.
     pub async fn flush(&self) -> Result<(), H::Error> {
         if !self.sending.load(Ordering::Acquire) {
+            trace!("Not flushing: disabled");
             return Ok(());
         }
 
@@ -127,6 +134,7 @@ impl<const READINGS: usize, H: ClientHandle> Connection<READINGS, H> {
         if *size == 0 {
             return Ok(());
         }
+        trace!("Flushing: {}", &data[..*size]);
 
         // TODO: putting only actual updates is obviously much more
         // space efficient but that requires dynamic sizing

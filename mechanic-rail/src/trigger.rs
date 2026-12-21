@@ -6,14 +6,14 @@ const KIND: u32 = common::packet::RESERVED_KINDS + 1;
 
 bitfield! {
     #[repr(C)]
-    #[derive(Unaligned, FromBytes, IntoBytes, KnownLayout, Immutable)]
+    #[derive(Unaligned, FromBytes, IntoBytes, KnownLayout, Immutable, defmt::Format)]
     pub struct Flags(u8);
     /// Whether client should send its updates.
     pub get_sending, set_sending: 0;
 }
 
 #[repr(C)]
-#[derive(Unaligned, FromBytes, IntoBytes, KnownLayout, Immutable)]
+#[derive(Unaligned, FromBytes, IntoBytes, KnownLayout, Immutable, defmt::Format)]
 pub struct TriggerServer {
     /// Specifies various settings.
     pub flags: Flags,

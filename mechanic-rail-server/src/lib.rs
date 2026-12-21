@@ -10,7 +10,7 @@ pub struct Connection<H: ServerHandle> {
     status: ConnectionStatus<H>,
 }
 
-#[derive(Debug)]
+#[derive(Debug, defmt::Format)]
 pub struct NewError;
 
 impl<H: ServerHandle> Connection<H> {
@@ -19,7 +19,7 @@ impl<H: ServerHandle> Connection<H> {
     }
 }
 
-#[derive(Debug)]
+#[derive(Debug, defmt::Format)]
 pub struct TakeError;
 
 impl<H: ServerHandle> common_server::Connection<H> for Connection<H> {
