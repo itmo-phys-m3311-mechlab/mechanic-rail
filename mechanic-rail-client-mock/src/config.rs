@@ -1,7 +1,7 @@
 use mechanic_rail::settings::Sensor;
 use ui_any::little_endian::U24;
 
-pub type NewConnection = mechanic_rail_client::NewConnection::<40, 128>;
+pub type NewConnection = mechanic_rail_client::NewConnection::<40, 32>;
 
 /// Sensor arrangement used in the first prototype.
 pub const fn config() -> NewConnection {
