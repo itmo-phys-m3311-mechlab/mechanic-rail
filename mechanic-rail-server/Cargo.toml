@@ -5,7 +5,7 @@ edition = "2024"
 
 [dependencies]
 mechanic-rail = { path = "../mechanic-rail" }
-common-server = { git = "https://github.com/itmo-phys-m3311-mechlab/common", rev = "64c5d2c" }
+common-server = { git = "https://github.com/itmo-phys-m3311-mechlab/common", rev = "7b8d1e1" }
 defmt = "1.2.0"
 zerocopy = "0.8.66"
 tokio = { version = "1.55.0", features = ["sync"] }

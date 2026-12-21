@@ -46,7 +46,8 @@ pub async fn init(
     ));
 
     discover(client.clone(), interval, cancel.clone());
-    listen(client.clone(), cancel);
+    listen(client.clone(), cancel.clone());
+    flush(client.clone(), cancel);
 
     Some(client)
 }
@@ -84,6 +85,23 @@ fn listen(client: Arc<Client>, cancel: Cancel) {
             if let Err(e) = client.take(*from.ip(), &mut buf[..len]).await {
                 warn!("Couldn't take packet: {e:?}")
             };
+        }
+    });
+}
+
+fn flush(client: Arc<Client>, cancel: Cancel) {
+    tokio::spawn(async move {
+        loop {
+            let connection = client.connection();
+            if let Some(connection) = connection.as_ref() {
+                if let Err(e) = connection.flush().await {
+                    warn!("Could not flush: {e:?}");
+                }
+            }
+            tokio::select! {
+                _ = cancel.wait() => break,
+                _ = tokio::time::sleep(Duration::from_secs(1)) => (),
+            }
         }
     });
 }

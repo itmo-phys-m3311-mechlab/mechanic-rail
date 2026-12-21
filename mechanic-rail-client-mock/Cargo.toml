@@ -23,8 +23,8 @@ tokio = { version = "1.55.0", features = [
     "io-std",
     "io-util",
 ] }
-common = { git = "https://github.com/itmo-phys-m3311-mechlab/common", rev = "64c5d2c" }
-common-client = { git = "https://github.com/itmo-phys-m3311-mechlab/common", rev = "64c5d2c" }
+common = { git = "https://github.com/itmo-phys-m3311-mechlab/common", rev = "7b8d1e1" }
+common-client = { git = "https://github.com/itmo-phys-m3311-mechlab/common", rev = "7b8d1e1" }
 mechanic-rail-client = { path = "../mechanic-rail-client" }
 mechanic-rail = { path = "../mechanic-rail" }
 ui_any = "0.1.0"
