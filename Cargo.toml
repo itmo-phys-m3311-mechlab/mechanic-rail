@@ -1,3 +1,11 @@
 [workspace]
 resolver = "3"
-members = ["mechanic-rail", "mechanic-rail-server", "mechanic-rail-client", "mechanic-rail-client-mock"]
+members = [
+    "mechanic-rail",
+    "mechanic-rail-server",
+    "mechanic-rail-client",
+    "mechanic-rail-client-mock",
+]
+exclude = [
+    "mechanic-rail-firmware"
+]
