@@ -22,6 +22,12 @@ static STATUS: AtomicU8 = AtomicU8::new(StatusLed::Init as u8);
 pub enum StatusLed {
     Init = 0,
     ConfigFail = 1,
+    Config = 2,
+    NetworkFail = 3,
+    WiFi = 4,
+    NoWiFi = 5,
+    Server = 6,
+    DCHP = 7,
     // coordinate with color selection in `interrupt`
 }
 
@@ -61,6 +67,9 @@ extern "C" fn interrupt() {
     } else {
         match (status & 0x7F) >> 1 {
             0 => Rgb::rgb(0xFF0000),
+            1 => Rgb::rgb(0x0000FF),
+            2 => Rgb::rgb(0xFF00FF),
+            3 => Rgb::rgb(0x00FF00),
             // SAFETY: coordinated with `StatusLed`
             _ => unsafe { unreachable_unchecked() },
         }

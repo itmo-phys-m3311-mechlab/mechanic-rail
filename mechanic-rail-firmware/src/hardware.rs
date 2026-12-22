@@ -4,6 +4,7 @@ use esp_hal::{
     Blocking,
     flash::Flash,
     rmt::Rmt,
+    rng,
     timer::timg::{Timer, TimerGroup},
 };
 use esp_radio::wifi::{Interface, WifiController};
@@ -22,6 +23,7 @@ pub struct Hardware {
     pub timer1g0: Timer<'static>,
     pub aes: aes::Aes<'static>,
     pub crc: crc::Crc,
+    pub rng: rng::Rng,
 }
 
 pub fn new() -> Option<Hardware> {
@@ -71,5 +73,6 @@ pub fn new() -> Option<Hardware> {
         timer1g0: timer1,
         aes,
         crc: crc::Crc,
+        rng: rng::Rng::new(),
     })
 }

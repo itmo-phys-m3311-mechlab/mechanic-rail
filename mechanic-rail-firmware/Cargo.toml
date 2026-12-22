@@ -34,3 +34,11 @@ common-client = { git = "https://github.com/itmo-phys-m3311-mechlab/common", rev
 mechanic-rail-client = { path = "../mechanic-rail-client" }
 mechanic-rail = { path = "../mechanic-rail" }
 hex = { version = "0.4.3", default-features = false }
+embassy-net = { version = "0.9.1", features = [
+  "defmt",
+  "dhcpv4",
+  "auto-icmp-echo-reply",
+  "udp"
+] }
+embassy-futures = { version = "0.1.2", features = ["defmt"] }
+embassy-time = "0.5.2"
