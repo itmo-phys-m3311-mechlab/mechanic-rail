@@ -105,7 +105,7 @@ impl<const READINGS: usize, H: ClientHandle> common_client::Connection<H>
 
 impl<const READINGS: usize, H: ClientHandle> Connection<READINGS, H> {
     /// Add new readings to the buffer.
-    pub async fn submit(&self, updates: &[Update]) {
+    pub fn submit(&self, updates: &[Update]) {
         if !self.sending.load(Ordering::Acquire) {
             trace!("Not submitting: disabled");
             return;

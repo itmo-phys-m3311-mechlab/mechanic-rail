@@ -90,6 +90,6 @@ async fn flush(client: Arc<Client>) -> ! {
             StatusLed::DCHP.set();
         }
         drop(connection);
-        Timer::after_secs(1).await;
+        Timer::after_millis(250).await;
     }
 }

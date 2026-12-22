@@ -3,6 +3,7 @@ use esp_bootloader_esp_idf::RECLAIMED_MEMORY_SIZE;
 use esp_hal::{
     Blocking,
     flash::Flash,
+    peripherals::{CPU_CTRL, GPIO9, GPIO10, GPIO11, GPIO12, GPIO13, GPIO14, GPIO17, GPIO18},
     rmt::Rmt,
     rng,
     timer::timg::{Timer, TimerGroup},
@@ -26,6 +27,15 @@ pub struct Hardware {
     pub timer1g0: Timer<'static>,
     pub aes: Aes<'static>,
     pub rng: rng::Rng,
+    pub cpu_ctrl: CPU_CTRL<'static>,
+    pub pin9: GPIO9<'static>,
+    pub pin10: GPIO10<'static>,
+    pub pin11: GPIO11<'static>,
+    pub pin12: GPIO12<'static>,
+    pub pin13: GPIO13<'static>,
+    pub pin14: GPIO14<'static>,
+    pub pin17: GPIO17<'static>,
+    pub pin18: GPIO18<'static>,
 }
 
 pub fn new() -> Option<Hardware> {
@@ -72,5 +82,14 @@ pub fn new() -> Option<Hardware> {
         timer1g0: timer1,
         aes: Aes(sys.AES),
         rng: rng::Rng::new(),
+        cpu_ctrl: sys.CPU_CTRL,
+        pin9: sys.GPIO9,
+        pin10: sys.GPIO10,
+        pin11: sys.GPIO11,
+        pin12: sys.GPIO12,
+        pin13: sys.GPIO13,
+        pin14: sys.GPIO14,
+        pin17: sys.GPIO17,
+        pin18: sys.GPIO18,
     })
 }
