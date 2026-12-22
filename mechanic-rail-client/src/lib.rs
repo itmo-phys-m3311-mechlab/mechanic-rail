@@ -148,4 +148,9 @@ impl<const READINGS: usize, H: ClientHandle> Connection<READINGS, H> {
 
         self.status.take(output).await
     }
+
+    /// Whether to store and send incoming updates.
+    pub fn sending(&self) -> bool {
+        self.sending.load(Ordering::Acquire)
+    }
 }

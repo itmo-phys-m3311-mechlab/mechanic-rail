@@ -28,6 +28,7 @@ pub enum StatusLed {
     NoWiFi = 5,
     Server = 6,
     DCHP = 7,
+    Sending = 8,
     // coordinate with color selection in `interrupt`
 }
 
@@ -70,6 +71,7 @@ extern "C" fn interrupt() {
             1 => Rgb::rgb(0x0000FF),
             2 => Rgb::rgb(0xFF00FF),
             3 => Rgb::rgb(0x00FF00),
+            4 => Rgb::rgb(0xFFFFFF),
             // SAFETY: coordinated with `StatusLed`
             _ => unsafe { unreachable_unchecked() },
         }

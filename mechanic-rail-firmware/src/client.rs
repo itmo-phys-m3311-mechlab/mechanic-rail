@@ -5,7 +5,7 @@ use embassy_futures::join::join;
 use embassy_net::{IpAddress, udp::UdpSocket};
 use embassy_time::{Duration, Timer};
 
-use crate::{hardware, network};
+use crate::{StatusLed, hardware, network};
 
 mod config;
 
@@ -78,9 +78,16 @@ async fn flush(client: Arc<Client>) -> ! {
     loop {
         let connection = client.connection();
         if let Some(connection) = connection.as_ref() {
+            if connection.sending() {
+                StatusLed::Sending.set();
+            } else {
+                StatusLed::Server.set();
+            }
             if let Err(e) = connection.flush().await {
                 warn!("Could not flush: {}", e);
             }
+        } else {
+            StatusLed::DCHP.set();
         }
         drop(connection);
         Timer::after_secs(1).await;
