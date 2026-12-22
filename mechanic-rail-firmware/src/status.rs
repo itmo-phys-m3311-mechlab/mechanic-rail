@@ -21,6 +21,7 @@ static STATUS: AtomicU8 = AtomicU8::new(StatusLed::Init as u8);
 #[derive(Clone, Copy)]
 pub enum StatusLed {
     Init = 0,
+    ConfigFail = 1,
     // coordinate with color selection in `interrupt`
 }
 
