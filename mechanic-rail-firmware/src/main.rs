@@ -8,8 +8,8 @@ use esp_backtrace as _;
 use status::StatusLed;
 
 mod hardware;
-mod util;
 mod status;
+mod util;
 
 esp_bootloader_esp_idf::esp_app_desc!();
 
