@@ -12,6 +12,7 @@ pub struct Config {
     pub crypto_key: [u8; 32],
     pub uid: u32,
     pub web_port: u16,
+    pub interval_ms: u16,
     wifi_pass_len: u8,
     wifi_name_len: u8,
 }

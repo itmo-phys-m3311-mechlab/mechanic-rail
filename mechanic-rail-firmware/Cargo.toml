@@ -42,3 +42,4 @@ embassy-net = { version = "0.9.1", features = [
 ] }
 embassy-futures = { version = "0.1.2", features = ["defmt"] }
 embassy-time = "0.5.2"
+ui_any = "0.1.0"

@@ -15,14 +15,16 @@ use crate::{let_static, ok_or};
 mod aes;
 mod crc;
 
+pub use aes::Aes;
+pub use crc::Crc;
+
 pub struct Hardware {
     pub wifi: WifiController<'static>,
     pub wifi_if: Interface,
     pub flash: Flash<'static, Blocking>,
     pub led: Ws2812<'static, 1>,
     pub timer1g0: Timer<'static>,
-    pub aes: aes::Aes<'static>,
-    pub crc: crc::Crc,
+    pub aes: Aes<'static>,
     pub rng: rng::Rng,
 }
 
@@ -46,8 +48,6 @@ pub fn new() -> Option<Hardware> {
         error!("Could not initialize WiFi: {}", e);
         return None
     });
-    // SAFETY: this is the only place to create Interface
-    let wifi_if = unsafe { Interface::try_station().unwrap_unchecked() };
 
     let rmt = ok_or!(Rmt::new(sys.RMT, Default::default()); e => {
         error!("Could not initialize RMT: {}", e);
@@ -55,10 +55,8 @@ pub fn new() -> Option<Hardware> {
     });
     // SAFETY: this function is only called once
     let_static!(unsafe rmt: Rmt<'static> = rmt);
-    let led = Ws2812::<1>::new(rmt, sys.GPIO48, sys.RMT_CH0).unwrap();
 
     core::mem::forget(esp_hal::aes::Aes::new(sys.AES.reborrow()));
-    let aes = aes::Aes(sys.AES);
 
     let flash = ok_or!(Flash::new(sys.FLASH, Default::default()); e => {
         error!("Could not initialize flash: {}", e);
@@ -67,12 +65,12 @@ pub fn new() -> Option<Hardware> {
 
     Some(Hardware {
         wifi,
-        wifi_if,
+        // SAFETY: this is the only place to create Interface
+        wifi_if: unsafe { Interface::try_station().unwrap_unchecked() },
         flash,
-        led,
+        led: Ws2812::<1>::new(rmt, sys.GPIO48, sys.RMT_CH0).unwrap(),
         timer1g0: timer1,
-        aes,
-        crc: crc::Crc,
+        aes: Aes(sys.AES),
         rng: rng::Rng::new(),
     })
 }

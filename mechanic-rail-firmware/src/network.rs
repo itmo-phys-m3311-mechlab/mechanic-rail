@@ -10,6 +10,9 @@ use esp_radio::wifi::{
 
 use crate::{StatusLed, let_static};
 
+mod socket;
+pub use socket::Socket;
+
 pub async fn connect(
     spawner: &Spawner,
     wifi_name: &[u8],

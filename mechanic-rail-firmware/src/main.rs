@@ -2,13 +2,18 @@
 #![no_main]
 #![allow(static_mut_refs)]
 
+extern crate alloc;
+
 use defmt::info;
 
+use embassy_net::{IpListenEndpoint, udp::{PacketMetadata, UdpSocket}};
+use embassy_time::Duration;
 // panic_handler
 use esp_backtrace as _;
 
 pub use status::StatusLed;
 
+mod client;
 mod config;
 mod hardware;
 mod network;
@@ -32,7 +37,7 @@ async fn main(spawner: embassy_executor::Spawner) -> ! {
     info!("Config is {}", config);
     StatusLed::Config.set();
 
-    let Some(_network) = network::connect(
+    let Some(network) = network::connect(
         &spawner,
         config.wifi_name(),
         config.wifi_pass(),
@@ -45,6 +50,20 @@ async fn main(spawner: embassy_executor::Spawner) -> ! {
         StatusLed::NetworkFail.set();
         loop {}
     };
+
+    hw.aes.key(&config.crypto_key);
+
+    // SAFETY: `main` is only executed once
+    let_static!(unsafe rx_meta: [PacketMetadata; 64] = [PacketMetadata::EMPTY; 64]);
+    let_static!(unsafe tx_meta: [PacketMetadata; 64] = [PacketMetadata::EMPTY; 64]);
+    let_static!(unsafe rx_buffer: [u8; 8192] = [0; 8192]);
+    let_static!(unsafe tx_buffer: [u8; 8192] = [0; 8192]);
+    let mut socket = UdpSocket::new(network, rx_meta, rx_buffer, tx_meta, tx_buffer);
+    socket.bind(IpListenEndpoint { addr: None, port: config.web_port }).unwrap();
+
+    let interval = Duration::from_millis(config.interval_ms as u64);
+
+    let _client = client::init(spawner, config.uid, socket, hw.aes, interval);
 
     core::future::pending().await
 }
